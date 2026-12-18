@@ -91,33 +91,13 @@ export default function LeafletMap({ mode, reports, center, zoom = 5, onReportCl
       onViewportChangeRef.current?.([c.lat, c.lng], z);
     });
 
-    // Function to check if light theme is active
-    const isLightMode = () => document.documentElement.classList.contains('light');
-
-    // Create premium high-definition vector basemaps (CartoDB Voyager for colorful light / Dark Matter for dark)
-    const tileLayerInstance = L.tileLayer(
-      isLightMode()
-        ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      {
-        maxZoom: 20,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
-      }
-    ).addTo(map);
-
-    // Watch for live dark/light mode toggles to dynamically hot-swap HD tile layers
-    const observer = new MutationObserver(() => {
-      const currentUrl = isLightMode()
-        ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-      tileLayerInstance.setUrl(currentUrl);
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class']
-    });
+    // Use OpenStreetMap tiles (no API key required) with detectRetina for sharp HiDPI rendering
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      maxNativeZoom: 19,
+      detectRetina: true,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    }).addTo(map);
 
     // Initialize Layers
     const clusterLayer = L.markerClusterGroup({
@@ -138,7 +118,6 @@ export default function LeafletMap({ mode, reports, center, zoom = 5, onReportCl
 
     // Cleanup on unmount
     return () => {
-      observer.disconnect();
       if (mapInstance.current) {
         mapInstance.current.remove();
         mapInstance.current = null;

@@ -290,13 +290,13 @@ body {
   font-family: inherit !important;
 }
 
-/* High-definition native Dark and Light basemaps */
-.leaflet-tile {
-  filter: none !important;
+/* Dark and Light basemap styling for OpenStreetMap tiles */
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(95%) saturate(75%);
 }
 
-.light .leaflet-tile {
-  filter: none !important;
+.light .leaflet-tile-pane {
+  filter: none;
 }
 
 .leaflet-bar a {
